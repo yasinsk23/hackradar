@@ -12,6 +12,8 @@ This repository contains **Phase 0, Phase 1 (Core MVP) and the Phase 2 discovery
 - **Recommendation engine**: explainable weighted scoring with separate eligibility checks.
 - **Docs** (`docs/`): architecture, database, API, security, deployment.
 
+**Live site**: https://hackradar-na0yr6.freebuff.site — Next.js + Worker API on Cloudflare Workers, with D1 storage (see [Deploy on Cloudflare](#deploy-on-cloudflare)).
+
 Not built yet: admin/organizer dashboard for discovery, notifications delivery workers, Android app, Team Finder, registration autofill. The database tables for these modules already exist so later phases can build on them.
 
 ## Quick start (local development)
@@ -57,6 +59,8 @@ npm run dev
 ```
 
 Open http://localhost:3000. The app uses `NEXT_PUBLIC_API_URL` (default `http://localhost:8000/api/v1`).
+
+For the Cloudflare setup (the deployed app), the API is the same-origin Worker route `/api/v1`. In local `next dev` that route runs on local D1 through `initOpenNextCloudflareForDev` (`freebuff.wrangler.jsonc`). Set `NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1` to use the Python backend instead.
 
 ### PostgreSQL with Docker
 
@@ -123,6 +127,20 @@ M = 0.25·I + 0.25·S + 0.15·L + 0.10·X + 0.10·E + 0.10·G + 0.05·P
 - Online events get the full location factor and are not ranked by distance.
 - Feedback (`interested`, `not_interested`, `too_difficult`, ...) adjusts later rankings; ignored events are never treated as disliked.
 - New users get recommendations from their onboarding profile only; no interaction history is needed.
+
+## Deploy on Cloudflare
+
+The deployed site runs fully on Cloudflare, hosted with Freebuff Sites (site ID `09111bec-1da0-41ad-990c-012d549a8fe4`, stored in `site.json`).
+
+- **API**: `apps/web/app/api/v1/[...path]/route.ts` ports all REST endpoints to a Cloudflare Worker. Code is in `apps/web/lib/server/`: `router.ts` (routes), `d1.ts`/`db.ts` (D1 binding, schema and taxonomy seed), `auth.ts` (PBKDF2 passwords + HS256 JWT), `engine.ts` (matching), `discovery.ts` (live Devpost/Devfolio/MLH/Codeforces refresh), `serializers.ts`.
+- **Storage**: Cloudflare D1 binding `DB`. Tables and taxonomy are created on the first request. Demo login: `student@hackradar.dev` / `DemoPass123!`.
+- **Reminders**: web push is replaced by foreground browser alerts. Due reminders become notifications; the service worker shows them while the app is open and alerts are enabled.
+- **Next.js version**: pinned to `16.4.1`. Next `16.5.3` makes OpenNext 1.20.12 build a Worker whose manifest inlining fails at runtime (`e is not defined`).
+- **Local Worker test**: `cd apps/web && npx wrangler dev --config freebuff.wrangler.jsonc --port 8787`.
+- **Smoke test**: `node scripts/smoke_cloudflare.mjs <base-url>` checks auth, profile, events, matching, saved events, reminders and registration flow.
+- **Build and deploy**: site files `apps/web/freebuff.*`, `apps/web/.gitignore` and `apps/web/freebuff-sites-build/` (build output, not committed) come from Freebuff Sites `prepare_next`. Root `deploy.json` points the Publish button to the same build output; regenerate it when `manifest.json` changes.
+
+The Python FastAPI backend in `backend/` stays as the reference implementation and for local development with PostgreSQL.
 
 ## License
 

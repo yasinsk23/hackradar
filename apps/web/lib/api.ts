@@ -17,7 +17,9 @@ import type {
   User,
 } from "./types";
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+// Same-origin API routes run on Cloudflare Workers with D1 in production.
+// Set NEXT_PUBLIC_API_URL to point at another backend (for example the Python API).
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
 
 const ACCESS_KEY = "hr_access_token";
 const REFRESH_KEY = "hr_refresh_token";
@@ -223,14 +225,6 @@ export const api = {
       request<ReminderItem & { reason?: string }>(`/notifications/reminders/${eventId}`, { method: "POST" }),
     removeReminder: (eventId: string) =>
       request<{ event_id: string; reminding: boolean }>(`/notifications/reminders/${eventId}`, { method: "DELETE" }),
-  },
-  push: {
-    publicKey: () => request<{ public_key: string }>("/push/public-key"),
-    subscribe: (payload: { endpoint: string; keys: { p256dh: string; auth: string } }) =>
-      request<{ id: string; subscribed: boolean }>("/push/subscribe", { method: "POST", ...jsonBody(payload) }),
-    unsubscribe: (endpoint: string) =>
-      request<{ subscribed: boolean }>("/push/unsubscribe", { method: "POST", ...jsonBody({ endpoint }) }),
-    test: () => request<{ sent: number }>("/push/test", { method: "POST" }),
   },
 };
 

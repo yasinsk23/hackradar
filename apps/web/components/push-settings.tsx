@@ -1,46 +1,38 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import { BellRing, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { api, ApiError } from "@/lib/api";
 import {
-  currentPushSubscription,
-  pushPermission,
-  pushSubscriptionPayload,
-  pushSupported,
-  subscribePush,
+  alertsEnabled,
+  alertsPermission,
+  alertsSupported,
+  requestAlertsPermission,
+  setAlertsEnabled,
+  showBrowserAlert,
 } from "@/lib/push";
 import { cn } from "@/lib/utils";
 
-/** Turn browser push reminders on or off for the signed-in student. */
+/** Turn browser alerts on or off for deadline reminders on this device. */
 export function PushSettings() {
-  const queryClient = useQueryClient();
   const [supported, setSupported] = useState(true);
-  const [subscribed, setSubscribed] = useState(false);
+  const [enabled, setEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!pushSupported()) {
+    if (!alertsSupported()) {
       setSupported(false);
       return;
     }
-    let active = true;
-    void currentPushSubscription().then((sub) => {
-      if (active) setSubscribed(Boolean(sub) && pushPermission() === "granted");
-    });
-    return () => {
-      active = false;
-    };
+    setEnabled(alertsEnabled() && alertsPermission() === "granted");
   }, []);
 
   async function enable() {
     setMessage(null);
     setBusy(true);
     try {
-      const permission = await Notification.requestPermission();
+      const permission = await requestAlertsPermission();
       if (permission !== "granted") {
         setMessage(
           permission === "denied"
@@ -49,64 +41,48 @@ export function PushSettings() {
         );
         return;
       }
-      const { public_key } = await api.push.publicKey();
-      const sub = await subscribePush(public_key);
-      if (!sub) {
-        setMessage("This browser could not subscribe to reminders.");
-        return;
-      }
-      await api.push.subscribe(pushSubscriptionPayload(sub));
-      setSubscribed(true);
-      setMessage("Browser reminders are on. We will remind you 24 hours before a saved deadline.");
-    } catch (err) {
-      setMessage(err instanceof ApiError ? err.message : "Could not turn on browser reminders.");
+      setAlertsEnabled(true);
+      setEnabled(true);
+      setMessage("Browser alerts are on. We remind you 24 hours before a saved deadline when HackRadar is open.");
     } finally {
       setBusy(false);
     }
   }
 
-  async function disable() {
+  function disable() {
     setMessage(null);
-    setBusy(true);
-    try {
-      const sub = await currentPushSubscription();
-      if (sub) {
-        await api.push.unsubscribe(sub.endpoint).catch(() => undefined);
-        await sub.unsubscribe().catch(() => undefined);
-      }
-      setSubscribed(false);
-      setMessage("Browser reminders are off.");
-    } finally {
-      setBusy(false);
-    }
+    setAlertsEnabled(false);
+    setEnabled(false);
+    setMessage("Browser alerts are off.");
   }
 
   async function sendTest() {
     setMessage(null);
     setBusy(true);
     try {
-      const result = await api.push.test();
-      setMessage(`Test reminder sent to ${result.sent} browser${result.sent === 1 ? "" : "s"}.`);
-    } catch (err) {
-      setMessage(err instanceof ApiError ? err.message : "Could not send the test reminder.");
+      const shown = await showBrowserAlert(
+        "HackRadar reminders are on",
+        "You will get a browser alert before registration deadlines close.",
+      );
+      setMessage(shown ? "Test alert sent to this browser." : "Could not show the alert. Check browser notification settings.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <section className="card p-5" aria-label="Browser reminders">
+    <section className="card p-5" aria-label="Browser alerts">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <span className={cn("app-icon h-9 w-9 shrink-0 rounded-2xl", !subscribed && "opacity-60")}>
+          <span className={cn("app-icon h-9 w-9 shrink-0 rounded-2xl", !enabled && "opacity-60")}>
             <BellRing className="h-4 w-4" aria-hidden />
           </span>
           <div>
-            <h2 className="section-title">Browser reminders</h2>
+            <h2 className="section-title">Browser alerts</h2>
             <p className="mt-1 text-sm text-muted">
-              {subscribed
-                ? "On for this browser. Reminders arrive even when HackRadar is closed."
-                : "Off. Turn on push notifications to get deadline reminders on this device."}
+              {enabled
+                ? "On for this browser. Due reminders show as system notifications while HackRadar is open."
+                : "Off. Turn on browser alerts to get reminder pop-ups on this device."}
             </p>
             <p className="mt-1 text-xs text-muted">
               Your profile details stay optional. Reminders use only your account and this browser.
@@ -114,14 +90,14 @@ export function PushSettings() {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {subscribed && (
+          {enabled && (
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => void sendTest()} disabled={busy}>
               <Send className="h-3.5 w-3.5" aria-hidden />
               Send test
             </button>
           )}
-          {subscribed ? (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => void disable()} disabled={busy}>
+          {enabled ? (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={disable} disabled={busy}>
               Turn off
             </button>
           ) : (
@@ -131,14 +107,14 @@ export function PushSettings() {
               onClick={() => void enable()}
               disabled={busy || !supported}
             >
-              {busy ? "Working…" : "Turn on reminders"}
+              {busy ? "Working…" : "Turn on alerts"}
             </button>
           )}
         </div>
       </div>
       {!supported && (
         <p className="mt-3 text-xs text-warning">
-          This browser does not support push notifications. In-app alerts still show on this page.
+          This browser does not support notifications. In-app alerts still show on this page.
         </p>
       )}
       {message && (

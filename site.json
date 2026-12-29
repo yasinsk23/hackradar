@@ -1,0 +1,14 @@
+{
+  "name": "HackRadar",
+  "provider": "Freebuff Sites (Cloudflare Workers + D1)",
+  "siteId": "09111bec-1da0-41ad-990c-012d549a8fe4",
+  "productionUrl": "https://hackradar-na0yr6.freebuff.site",
+  "previewUrl": "https://hackradar-na0yr6-preview.freebuff.site",
+  "projectDirectory": "apps/web",
+  "manifestPath": "apps/web/freebuff-sites-build/manifest.json",
+  "localWranglerConfig": "apps/web/freebuff.wrangler.jsonc",
+  "storage": {
+    "preview": { "kind": "d1", "binding": "DB", "resourceId": "54b01f10-8b85-4ed6-8243-cd7445052643" },
+    "production": { "kind": "d1", "binding": "DB", "resourceId": "cc0cf3de-5131-437b-9978-df12758aa760" }
+  }
+}

@@ -1,30 +1,36 @@
-// Browser push notification helpers (service worker + PushManager).
+// Browser alert helpers: a service worker shows deadline reminders as system notifications.
 
-export function pushSupported(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    "serviceWorker" in navigator &&
-    "PushManager" in window &&
-    "Notification" in window
-  );
+const ALERTS_KEY = "hr_browser_alerts";
+const SEEN_KEY = "hr_alert_seen";
+
+export function alertsSupported(): boolean {
+  return typeof window !== "undefined" && "Notification" in window && "serviceWorker" in navigator;
 }
 
-export function pushPermission(): NotificationPermission | "unsupported" {
-  if (!pushSupported()) return "unsupported";
+export function alertsPermission(): NotificationPermission | "unsupported" {
+  if (!alertsSupported()) return "unsupported";
   return Notification.permission;
 }
 
-function urlBase64ToUint8Array(base64String: string): Uint8Array {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const raw = window.atob(base64);
-  const output = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i += 1) output[i] = raw.charCodeAt(i);
-  return output;
+export function alertsEnabled(): boolean {
+  try {
+    return window.localStorage.getItem(ALERTS_KEY) === "on";
+  } catch {
+    return false;
+  }
 }
 
-export async function registerPushWorker(): Promise<ServiceWorkerRegistration | null> {
-  if (!pushSupported()) return null;
+export function setAlertsEnabled(on: boolean): void {
+  try {
+    if (on) window.localStorage.setItem(ALERTS_KEY, "on");
+    else window.localStorage.removeItem(ALERTS_KEY);
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+export async function registerAlertWorker(): Promise<ServiceWorkerRegistration | null> {
+  if (!alertsSupported()) return null;
   try {
     await navigator.serviceWorker.register("/sw.js");
     return await navigator.serviceWorker.ready;
@@ -33,37 +39,38 @@ export async function registerPushWorker(): Promise<ServiceWorkerRegistration | 
   }
 }
 
-export async function currentPushSubscription(): Promise<PushSubscription | null> {
-  const reg = await registerPushWorker();
-  if (!reg) return null;
+export async function requestAlertsPermission(): Promise<NotificationPermission | "unsupported"> {
+  if (!alertsSupported()) return "unsupported";
+  const permission = await Notification.requestPermission();
+  if (permission === "granted") await registerAlertWorker();
+  return permission;
+}
+
+export async function showBrowserAlert(title: string, body: string, url = "/notifications"): Promise<boolean> {
+  if (!alertsSupported() || Notification.permission !== "granted") return false;
+  const reg = await registerAlertWorker();
+  const options: NotificationOptions = { body, data: { url }, tag: `hackradar-${url}`, renotify: true } as NotificationOptions;
   try {
-    return await reg.pushManager.getSubscription();
+    if (reg) await reg.showNotification(title, options);
+    else new Notification(title, options);
+    return true;
   } catch {
-    return null;
+    return false;
   }
 }
 
-export async function subscribePush(publicKey: string): Promise<PushSubscription | null> {
-  const reg = await registerPushWorker();
-  if (!reg) return null;
-  const existing = await reg.pushManager.getSubscription();
-  if (existing) return existing;
-  return reg.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: urlBase64ToUint8Array(publicKey) as BufferSource,
-  });
+export function seenAlertIds(): string[] {
+  try {
+    return JSON.parse(window.localStorage.getItem(SEEN_KEY) ?? "[]") as string[];
+  } catch {
+    return [];
+  }
 }
 
-export function pushSubscriptionPayload(sub: PushSubscription): {
-  endpoint: string;
-  keys: { p256dh: string; auth: string };
-} {
-  const json = sub.toJSON();
-  return {
-    endpoint: sub.endpoint,
-    keys: {
-      p256dh: json.keys?.p256dh ?? "",
-      auth: json.keys?.auth ?? "",
-    },
-  };
+export function rememberAlertIds(ids: string[]): void {
+  try {
+    window.localStorage.setItem(SEEN_KEY, JSON.stringify(ids.slice(0, 80)));
+  } catch {
+    // Ignore storage errors.
+  }
 }
