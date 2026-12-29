@@ -6,9 +6,33 @@ import Link from "next/link";
 import { CardsSkeleton, EmptyState, ErrorState } from "@/components/empty-state";
 import { EventCard } from "@/components/event-card";
 import { api, ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 
 export default function SavedPage() {
-  const saved = useQuery({ queryKey: ["saved"], queryFn: api.users.saved });
+  const { user, loading } = useAuth();
+  const saved = useQuery({ queryKey: ["saved"], queryFn: api.users.saved, enabled: !!user });
+
+  if (loading) return <CardsSkeleton count={3} />;
+
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-6">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-widest text-secondary">Saved</p>
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight sm:text-3xl">Your saved opportunities</h1>
+        </div>
+        <EmptyState
+          title="Log in to keep a saved list"
+          description="You can browse without an account. Log in when you want to bookmark events and get deadline reminders."
+          action={
+            <Link href="/login" className="btn btn-primary btn-sm">
+              Log in
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

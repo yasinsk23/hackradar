@@ -207,6 +207,14 @@ export interface NotificationItem {
   created_at: string;
 }
 
+export interface ReminderItem {
+  id: string;
+  event_id: string;
+  remind_at: string;
+  sent_at: string | null;
+  created_at: string;
+}
+
 export interface RegistrationCapabilities {
   event_id: string;
   registration_level: number;

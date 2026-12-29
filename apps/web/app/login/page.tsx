@@ -99,6 +99,12 @@ export default function LoginPage() {
           {isSubmitting ? "Logging in…" : "Log in"}
         </button>
       </form>
+      <p className="mt-4 text-center text-xs text-muted">
+        Just looking around?{" "}
+        <Link href="/discover" className="link font-medium">
+          Browse without an account
+        </Link>
+      </p>
       <div className="mt-5 rounded-xl border border-border bg-surface-2/60 px-3 py-2.5 text-xs text-muted">
         Demo account for local development:{" "}
         <span className="font-mono text-fg">student@hackradar.dev</span> /{" "}

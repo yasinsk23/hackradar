@@ -7,7 +7,9 @@ from app.models.community import (
 )
 from app.models.engagement import (
     DeviceToken,
+    EventReminder,
     Notification,
+    PushSubscription,
     RecommendationFeedback,
     RecommendationHistory,
     RegistrationClick,
@@ -38,6 +40,7 @@ __all__ = [
     "EventCategory",
     "EventCategoryLink",
     "EventChangeLog",
+    "EventReminder",
     "EventSource",
     "EventVerification",
     "Interest",
@@ -45,6 +48,7 @@ __all__ = [
     "ModerationReport",
     "Notification",
     "Organizer",
+    "PushSubscription",
     "RecommendationFeedback",
     "RecommendationHistory",
     "RegistrationClick",

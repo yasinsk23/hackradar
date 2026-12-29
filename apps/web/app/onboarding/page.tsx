@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import { ChipPicker } from "@/components/category-chips";
+import { LiquidTabs } from "@/components/liquid-tabs";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -498,23 +499,17 @@ export default function OnboardingPage() {
                 </div>
                 <div>
                   <p className="label">Team preference</p>
-                  <div className="flex flex-wrap gap-2">
-                    {[
+                  <LiquidTabs
+                    ariaLabel="Team preference"
+                    items={[
                       { value: "any", label: "Any" },
                       { value: "individual", label: "Individual" },
                       { value: "team", label: "Team" },
-                    ].map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        aria-pressed={teamMode === option.value}
-                        className={cn("chip", teamMode === option.value && "chip-active")}
-                        onClick={() => setTeamMode(option.value)}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
+                    ]}
+                    value={teamMode}
+                    onChange={setTeamMode}
+                    className="glass inline-flex items-center gap-1 rounded-full p-1"
+                  />
                 </div>
                 <div>
                   <p className="label">Fee preference</p>

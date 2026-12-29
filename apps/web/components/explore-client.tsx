@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { CardsSkeleton, EmptyState, ErrorState } from "@/components/empty-state";
 import { EventCard } from "@/components/event-card";
 import { api, ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import type { EventQuery } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -56,8 +57,9 @@ export function ExploreClient({
   const [nearby, setNearby] = useState(false);
   const [radius, setRadius] = useState(50);
 
+  const { user } = useAuth();
   const taxonomy = useQuery({ queryKey: ["taxonomy"], queryFn: api.meta.taxonomy });
-  const profile = useQuery({ queryKey: ["profile"], queryFn: api.users.profile });
+  const profile = useQuery({ queryKey: ["profile"], queryFn: api.users.profile, enabled: !!user });
 
   const query: EventQuery = {
     q: q || undefined,

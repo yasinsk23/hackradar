@@ -2,10 +2,12 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Download, Plus, X } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { CardsSkeleton, ErrorState } from "@/components/empty-state";
 import { ChipPicker } from "@/components/category-chips";
+import { LiquidTabs } from "@/components/liquid-tabs";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { Profile } from "@/lib/types";
@@ -519,13 +521,17 @@ function PreferencesSection({ profile }: { profile: Profile }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <p className="label">Team preference</p>
-            <div className="flex flex-wrap gap-2">
-              {[{ value: "any", label: "Any" }, { value: "individual", label: "Individual" }, { value: "team", label: "Team" }].map((option) => (
-                <button key={option.value} type="button" aria-pressed={teamMode === option.value} className={cn("chip", teamMode === option.value && "chip-active")} onClick={() => setTeamMode(option.value)}>
-                  {option.label}
-                </button>
-              ))}
-            </div>
+            <LiquidTabs
+              ariaLabel="Team preference"
+              items={[
+                { value: "any", label: "Any" },
+                { value: "individual", label: "Individual" },
+                { value: "team", label: "Team" },
+              ]}
+              value={teamMode}
+              onChange={setTeamMode}
+              className="glass inline-flex items-center gap-1 rounded-full p-1"
+            />
           </div>
           <div>
             <p className="label">Fee preference</p>
@@ -574,8 +580,8 @@ function PreferencesSection({ profile }: { profile: Profile }) {
 }
 
 export default function ProfilePage() {
-  const { user } = useAuth();
-  const profile = useQuery({ queryKey: ["profile"], queryFn: api.users.profile });
+  const { user, loading } = useAuth();
+  const profile = useQuery({ queryKey: ["profile"], queryFn: api.users.profile, enabled: !!user });
 
   function exportProfile() {
     if (!profile.data) return;
@@ -588,6 +594,32 @@ export default function ProfilePage() {
     URL.revokeObjectURL(url);
   }
 
+  if (loading) return <CardsSkeleton count={2} />;
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-6">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-widest text-secondary">Profile</p>
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight sm:text-3xl">Your student profile</h1>
+        </div>
+        <div className="card p-6">
+          <h2 className="section-title">Profile details are optional</h2>
+          <p className="mt-2 text-sm text-muted">
+            You can browse HackRadar without an account. Log in when you want to save your details, get personal
+            matches, or turn on hackathon reminders. You can skip any question.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/login" className="btn btn-primary btn-sm">
+              Log in
+            </Link>
+            <Link href="/discover" className="btn btn-secondary btn-sm">
+              Keep browsing
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (profile.isLoading) return <CardsSkeleton count={2} />;
   if (profile.error) {
     return (
@@ -618,7 +650,7 @@ export default function ProfilePage() {
 
       <div className="card p-4">
         <div className="flex items-center justify-between text-sm">
-          <span className="font-medium">Profile completion</span>
+          <span className="font-medium">Optional details completed</span>
           <span className="font-mono text-muted">{data.completion_percent}%</span>
         </div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2/60" role="progressbar" aria-valuenow={data.completion_percent} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completion">

@@ -8,6 +8,7 @@ import type {
   NotificationItem,
   Profile,
   Recommendations,
+  ReminderItem,
   RegistrationCapabilities,
   RegistrationClickResult,
   StudentSkill,
@@ -217,6 +218,19 @@ export const api = {
     list: () => request<NotificationItem[]>("/notifications"),
     markRead: (id: string) =>
       request<NotificationItem>(`/notifications/${id}/read`, { method: "PATCH" }),
+    reminders: () => request<ReminderItem[]>("/notifications/reminders"),
+    createReminder: (eventId: string) =>
+      request<ReminderItem & { reason?: string }>(`/notifications/reminders/${eventId}`, { method: "POST" }),
+    removeReminder: (eventId: string) =>
+      request<{ event_id: string; reminding: boolean }>(`/notifications/reminders/${eventId}`, { method: "DELETE" }),
+  },
+  push: {
+    publicKey: () => request<{ public_key: string }>("/push/public-key"),
+    subscribe: (payload: { endpoint: string; keys: { p256dh: string; auth: string } }) =>
+      request<{ id: string; subscribed: boolean }>("/push/subscribe", { method: "POST", ...jsonBody(payload) }),
+    unsubscribe: (endpoint: string) =>
+      request<{ subscribed: boolean }>("/push/unsubscribe", { method: "POST", ...jsonBody({ endpoint }) }),
+    test: () => request<{ sent: number }>("/push/test", { method: "POST" }),
   },
 };
 

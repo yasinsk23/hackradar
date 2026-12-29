@@ -34,6 +34,13 @@ class Settings(BaseSettings):
     discovery_max_link_checks: int = 200
     discovery_timeout_seconds: float = 15.0
 
+    # Web push reminders. When keys are empty, a local key pair is generated once
+    # and stored in backend/.vapid.json (git-ignored).
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    vapid_subject: str = "mailto:hello@hackradar.dev"
+    reminder_check_seconds: int = 60
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

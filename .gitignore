@@ -19,6 +19,7 @@ build/
 # local data
 *.db
 *.sqlite3
+.vapid.json
 .env
 .env.local
 .env.*.local

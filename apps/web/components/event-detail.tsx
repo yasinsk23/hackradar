@@ -19,6 +19,7 @@ import { useState } from "react";
 
 import { EmptyState, ErrorState } from "@/components/empty-state";
 import { MatchBadge } from "@/components/match-badge";
+import { RemindButton } from "@/components/remind-button";
 import { SaveButton } from "@/components/save-button";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -127,6 +128,14 @@ export function EventDetailView({ slug }: { slug: string }) {
 
   async function handleRegister() {
     if (!event?.registration_url) return;
+    if (!user) {
+      // Guests go straight to the official page. No login is needed to register.
+      window.open(event.registration_url, "_blank", "noopener,noreferrer");
+      setRegMessage(
+        "You will be sent to the official registration page. A click does not confirm your registration - finish the steps on the official page.",
+      );
+      return;
+    }
     setRegBusy(true);
     setRegMessage(null);
     // Open the tab synchronously so popup blockers allow it after the async tracking call.
@@ -217,7 +226,10 @@ export function EventDetailView({ slug }: { slug: string }) {
               Registration: {REGISTRATION_STATUS_LABELS[event.registration_status] ?? event.registration_status}
             </span>
           </div>
-          <SaveButton eventId={event.id} initialSaved={event.is_saved} />
+          <div className="flex flex-wrap items-center gap-2">
+            <RemindButton eventId={event.id} />
+            <SaveButton eventId={event.id} initialSaved={event.is_saved} />
+          </div>
         </div>
       </div>
 
@@ -359,7 +371,11 @@ export function EventDetailView({ slug }: { slug: string }) {
               Verification is based on source evidence. Always confirm details on the official registration page before you pay or share personal data.
             </p>
             <div className="mt-4 border-t border-border pt-4">
-              {!reportOpen ? (
+              {!user ? (
+                <Link href="/login" className="link text-xs">
+                  Log in to report a suspicious listing
+                </Link>
+              ) : !reportOpen ? (
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => setReportOpen(true)}>
                   <Flag className="h-3.5 w-3.5" aria-hidden />
                   Report suspicious listing
@@ -502,24 +518,37 @@ export function EventDetailView({ slug }: { slug: string }) {
 
           <section className="card p-5" aria-label="Recommendation feedback">
             <h2 className="section-title">Tune your recommendations</h2>
-            <p className="mt-2 text-xs text-muted">Tell us how this suggestion fits you. This changes your future ranking.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {FEEDBACK_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className="chip"
-                  disabled={feedback.isPending}
-                  onClick={() => feedback.mutate(option.value)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-            {feedbackMessage && (
-              <p className="mt-3 text-xs text-secondary" role="status">
-                {feedbackMessage}
-              </p>
+            {user ? (
+              <>
+                <p className="mt-2 text-xs text-muted">Tell us how this suggestion fits you. This changes your future ranking.</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {FEEDBACK_OPTIONS.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      className="chip"
+                      disabled={feedback.isPending}
+                      onClick={() => feedback.mutate(option.value)}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+                {feedbackMessage && (
+                  <p className="mt-3 text-xs text-secondary" role="status">
+                    {feedbackMessage}
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
+                <p className="mt-2 text-xs text-muted">
+                  Log in to rate suggestions and see your personal match score. Browsing and registration stay open.
+                </p>
+                <Link href="/login" className="btn btn-secondary btn-sm mt-3">
+                  Log in
+                </Link>
+              </>
             )}
           </section>
         </aside>

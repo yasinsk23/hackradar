@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1.notifications import deliver_due_reminders
 from app.api.v1.router import api_router
 from app.config import settings
 from app.database import SessionLocal, create_schema
@@ -13,6 +14,19 @@ from app.discovery.pipeline import run_discovery
 logger = logging.getLogger("hackradar")
 
 _STAT_KEYS = ("discovered", "updated", "unchanged", "attached", "rejected", "link_checked", "needs_review")
+
+
+def _reminder_loop(stop_event: threading.Event) -> None:
+    """Deliver deadline reminders (in-app notification + browser push) when they are due."""
+    while not stop_event.is_set():
+        try:
+            with SessionLocal() as db:
+                sent = deliver_due_reminders(db)
+            if sent:
+                logger.info("Sent %s deadline reminder(s)", sent)
+        except Exception:
+            logger.exception("Reminder delivery failed")
+        stop_event.wait(max(5, settings.reminder_check_seconds))
 
 
 def _discovery_loop(stop_event: threading.Event) -> None:
@@ -39,19 +53,30 @@ async def lifespan(app: FastAPI):
     if settings.auto_create_schema:
         create_schema()
     stop_event = threading.Event()
-    discovery_thread: threading.Thread | None = None
+    threads: list[threading.Thread] = []
     if settings.discovery_auto_refresh:
-        discovery_thread = threading.Thread(
-            target=_discovery_loop,
+        threads.append(
+            threading.Thread(
+                target=_discovery_loop,
+                args=(stop_event,),
+                name="hackradar-discovery",
+                daemon=True,
+            )
+        )
+    threads.append(
+        threading.Thread(
+            target=_reminder_loop,
             args=(stop_event,),
-            name="hackradar-discovery",
+            name="hackradar-reminders",
             daemon=True,
         )
-        discovery_thread.start()
+    )
+    for thread in threads:
+        thread.start()
     yield
     stop_event.set()
-    if discovery_thread is not None:
-        discovery_thread.join(timeout=3)
+    for thread in threads:
+        thread.join(timeout=3)
 
 
 app = FastAPI(

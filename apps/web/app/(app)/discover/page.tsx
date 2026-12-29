@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowRight, BellRing, RefreshCw, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -65,18 +65,27 @@ function Section({
 }
 
 export default function DiscoverPage() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
 
-  const profile = useQuery({ queryKey: ["profile"], queryFn: api.users.profile });
-  const recommended = useQuery({ queryKey: ["recommended"], queryFn: () => api.events.recommended({ limit: 30 }) });
+  const profile = useQuery({ queryKey: ["profile"], queryFn: api.users.profile, enabled: !!user });
+  const recommended = useQuery({
+    queryKey: ["recommended"],
+    queryFn: () => api.events.recommended({ limit: 30 }),
+    enabled: !!user,
+  });
   const deadlines = useQuery({ queryKey: ["deadlines"], queryFn: api.events.deadlines });
   const newest = useQuery({
     queryKey: ["events", { sort: "newest", page_size: 6 }],
     queryFn: () => api.events.list({ sort: "newest", page_size: 6 }),
   });
-  const saved = useQuery({ queryKey: ["saved"], queryFn: api.users.saved });
+  const startingSoon = useQuery({
+    queryKey: ["events", { sort: "upcoming", page_size: 6 }],
+    queryFn: () => api.events.list({ sort: "upcoming", page_size: 6 }),
+    enabled: !user,
+  });
+  const saved = useQuery({ queryKey: ["saved"], queryFn: api.users.saved, enabled: !!user });
 
   const items = recommended.data?.items ?? [];
   const topMatches = items.filter((e) => ["best_skill_match", "high_priority"].includes(e.match?.recommendation_type ?? ""));
@@ -112,49 +121,103 @@ export default function DiscoverPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs uppercase tracking-widest text-secondary">Discover</p>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight sm:text-3xl">Hi {firstName}, here is your radar</h1>
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+            {user ? `Hi ${firstName}, here is your radar` : "Find your next opportunity"}
+          </h1>
           <p className="mt-1.5 text-sm text-muted">
-            Opportunities matched to your skills, interests and goals.
+            {user
+              ? "Opportunities matched to your skills, interests and goals."
+              : "Browse live hackathons, workshops and competitions. No account needed."}
           </p>
         </div>
-        <button type="button" className="btn btn-secondary" onClick={refreshRecommendations} disabled={refreshing}>
-          <RefreshCw className={refreshing ? "h-4 w-4 animate-spin" : "h-4 w-4"} aria-hidden />
-          Refresh recommendations
-        </button>
+        {user && (
+          <button type="button" className="btn btn-secondary" onClick={refreshRecommendations} disabled={refreshing}>
+            <RefreshCw className={refreshing ? "h-4 w-4 animate-spin" : "h-4 w-4"} aria-hidden />
+            Refresh recommendations
+          </button>
+        )}
       </div>
 
-      {profile.data && completion < 100 && (
+      {!loading && !user && (
+        <section className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between" aria-label="Optional login">
+          <div className="flex items-start gap-3">
+            <span className="app-icon h-9 w-9 shrink-0 rounded-2xl">
+              <BellRing className="h-4 w-4" aria-hidden />
+            </span>
+            <div>
+              <h2 className="section-title">Log in only when you want extras</h2>
+              <p className="mt-1 text-sm text-muted">
+                Browsing is open to everyone. Log in to save events and get deadline reminders. Profile details are
+                optional and only help improve matches.
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link href="/login" className="btn btn-secondary btn-sm">
+              Log in
+            </Link>
+            <Link href="/signup" className="btn btn-primary btn-sm">
+              Create account
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {user && profile.data && completion < 100 && (
         <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex-1">
             <div className="flex items-center justify-between text-sm">
-              <span className="font-medium">Profile completion</span>
+              <span className="font-medium">Optional profile details</span>
               <span className="font-mono text-muted">{completion}%</span>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2/60" role="progressbar" aria-valuenow={completion} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completion">
               <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${completion}%` }} />
             </div>
             <p className="mt-1.5 text-xs text-muted">
-              Complete your profile to get sharper matches. You can add skills, interests and goals.
+              Nothing here is required. Add details only if you want sharper matches.
             </p>
           </div>
           <Link href="/profile" className="btn btn-secondary btn-sm shrink-0">
-            Complete profile
+            Add details
           </Link>
         </div>
       )}
 
-      {recommended.isLoading && <CardsSkeleton count={6} />}
-      {recommended.error && (
+      {!loading && !user && (
+        <>
+          {startingSoon.isLoading && <CardsSkeleton count={6} />}
+          {startingSoon.error && (
+            <ErrorState
+              message={startingSoon.error instanceof ApiError ? startingSoon.error.message : "Could not load events."}
+              onRetry={() => void startingSoon.refetch()}
+            />
+          )}
+          {startingSoon.data && startingSoon.data.items.length === 0 && (
+            <EmptyState title="No events yet" description="New opportunities will show up here as they are discovered." />
+          )}
+          {startingSoon.data && startingSoon.data.items.length > 0 && (
+            <Section
+              title="Starting soon"
+              subtitle="Live opportunities from public sources"
+              events={startingSoon.data.items}
+              href="/explore"
+            />
+          )}
+        </>
+      )}
+
+      {user && recommended.isLoading && <CardsSkeleton count={6} />}
+      {user && recommended.error && (
         <ErrorState
           message={recommended.error instanceof ApiError ? recommended.error.message : "Could not load recommendations."}
           onRetry={() => void recommended.refetch()}
         />
       )}
 
-      {!recommended.isLoading && !recommended.error && items.length === 0 && (
+      {user && !recommended.isLoading && !recommended.error && items.length === 0 && (
         <EmptyState
           title="No matches yet"
-          description="Add a few interests, skills and learning goals to your profile. We will find opportunities that fit you."
+          description="Add a few optional interests, skills and learning goals to your profile. We will find opportunities that fit you."
           action={
             <Link href="/profile" className="btn btn-primary btn-sm">
               Edit profile
@@ -163,7 +226,7 @@ export default function DiscoverPage() {
         />
       )}
 
-      {items.length > 0 && (
+      {user && items.length > 0 && (
         <>
           <Section
             title="Top matches"
@@ -192,22 +255,24 @@ export default function DiscoverPage() {
         href="/explore"
       />
 
-      <section aria-label="Saved opportunities">
-        <div className="card flex flex-wrap items-center justify-between gap-3 p-5">
-          <div>
-            <h2 className="section-title flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-primary" aria-hidden />
-              Saved opportunities
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              {saved.data?.length ? `${saved.data.length} saved event${saved.data.length === 1 ? "" : "s"}` : "You have not saved any events yet."}
-            </p>
+      {user && (
+        <section aria-label="Saved opportunities">
+          <div className="card flex flex-wrap items-center justify-between gap-3 p-5">
+            <div>
+              <h2 className="section-title flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-primary" aria-hidden />
+                Saved opportunities
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                {saved.data?.length ? `${saved.data.length} saved event${saved.data.length === 1 ? "" : "s"}` : "You have not saved any events yet."}
+              </p>
+            </div>
+            <Link href="/saved" className="btn btn-secondary btn-sm">
+              Open saved
+            </Link>
           </div>
-          <Link href="/saved" className="btn btn-secondary btn-sm">
-            Open saved
-          </Link>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }
