@@ -52,7 +52,7 @@ Events store `latitude`/`longitude`; users store `latitude`/`longitude` and `pre
 
 ## Background work (planned)
 
-Celery + Celery Beat with Redis is the chosen stack for discovery scans, revalidation and notifications. Tables `source_scans`, `event_change_logs`, `event_verifications` and `notifications` are already in the schema. No workers run in Phase 1.
+Celery + Celery Beat with Redis is the chosen stack for scaled discovery scans, revalidation and notifications. Until then, the API runs an in-process discovery refresher thread on startup and every 60 minutes (`app/discovery/pipeline.py`, `DISCOVERY_*` settings), and `scripts/discover.py` can run a scan from the CLI. Tables `source_scans`, `event_change_logs`, `event_verifications` and `notifications` hold the scan records.
 
 ## Web app
 

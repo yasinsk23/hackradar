@@ -1,3 +1,5 @@
+import logging
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -5,14 +7,51 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.config import settings
-from app.database import create_schema
+from app.database import SessionLocal, create_schema
+from app.discovery.pipeline import run_discovery
+
+logger = logging.getLogger("hackradar")
+
+_STAT_KEYS = ("discovered", "updated", "unchanged", "attached", "rejected", "link_checked", "needs_review")
+
+
+def _discovery_loop(stop_event: threading.Event) -> None:
+    """Refresh real opportunities from live sources on startup and then at a fixed interval."""
+    while not stop_event.is_set():
+        try:
+            with SessionLocal() as db:
+                stats = run_discovery(
+                    db,
+                    check_links=settings.discovery_link_checks,
+                    max_link_checks=settings.discovery_max_link_checks,
+                    log=None,
+                )
+            logger.info("Discovery refresh done: %s", {key: stats[key] for key in _STAT_KEYS})
+            for error in stats["errors"]:
+                logger.warning("Discovery source error: %s", error)
+        except Exception:
+            logger.exception("Discovery refresh failed")
+        stop_event.wait(max(1, settings.discovery_interval_minutes) * 60)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     if settings.auto_create_schema:
         create_schema()
+    stop_event = threading.Event()
+    discovery_thread: threading.Thread | None = None
+    if settings.discovery_auto_refresh:
+        discovery_thread = threading.Thread(
+            target=_discovery_loop,
+            args=(stop_event,),
+            name="hackradar-discovery",
+            daemon=True,
+        )
+        discovery_thread.start()
     yield
+    stop_event.set()
+    if discovery_thread is not None:
+        discovery_thread.join(timeout=3)
 
 
 app = FastAPI(

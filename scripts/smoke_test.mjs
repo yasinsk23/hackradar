@@ -1,5 +1,6 @@
 // Live API smoke test. Usage: node scripts/smoke_test.mjs
-// Requires the backend on http://127.0.0.1:8000 and seed data (scripts/seed.py).
+// Requires the backend on http://127.0.0.1:8000 with seeded demo user (scripts/seed.py)
+// and live events (scripts/discover.py).
 
 const BASE = process.env.API_URL ?? "http://127.0.0.1:8000/api/v1";
 
@@ -67,17 +68,20 @@ const deadlines = await call("/events/deadlines", { token });
 assert(deadlines.status === 200, "deadlines failed");
 const bucketCounts = Object.fromEntries(Object.entries(deadlines.data).map(([k, v]) => [k, v.length]));
 console.log(`deadlines ok: ${JSON.stringify(bucketCounts)}`);
-assert(bucketCounts.closing_today > 0, "expected at least one event closing today in seed data");
 
 const nearby = await call(`/events/nearby?lat=${profile.data.latitude}&lng=${profile.data.longitude}&radius_km=100`, { token });
 assert(nearby.status === 200, "nearby failed");
 assert(nearby.data.every((e) => e.format !== "online"), "online event returned by nearby");
-assert(nearby.data.some((e) => e.slug === "ai-fusion-hackathon-2027-sample"), "expected Hyderabad event within 100 km");
 console.log(`nearby ok: ${nearby.data.length} offline/hybrid events within 100 km`);
 
-const search = await call("/events?q=python&page_size=20", { token });
+const sample = await call("/events?q=%28sample%29&page_size=20", { token });
+assert(sample.status === 200 && sample.data.total === 0, "sample events should be removed from the database");
+console.log("no sample events in database");
+
+const searchTerm = items[0].title.split(" ")[0];
+const search = await call(`/events?q=${encodeURIComponent(searchTerm)}&page_size=20`, { token });
 assert(search.status === 200 && search.data.total > 0, "search failed");
-console.log(`search ok: ${search.data.total} results for "python"`);
+console.log(`search ok: ${search.data.total} results for "${searchTerm}"`);
 
 const save = await call(`/users/saved-events/${items[0].id}`, { method: "POST", token });
 assert(save.status === 201, "save failed");

@@ -5,6 +5,7 @@ from pathlib import Path
 os.environ["DATABASE_URL"] = "sqlite:///./test_hackradar.db"
 os.environ["JWT_SECRET"] = "test-secret-key"
 os.environ["AUTO_CREATE_SCHEMA"] = "false"
+os.environ["DISCOVERY_AUTO_REFRESH"] = "false"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

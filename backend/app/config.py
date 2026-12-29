@@ -27,6 +27,13 @@ class Settings(BaseSettings):
     # In development the schema is created on startup. In production use Alembic.
     auto_create_schema: bool = True
 
+    # Live discovery from real public sources (Devpost, Devfolio, MLH, Codeforces).
+    discovery_auto_refresh: bool = True
+    discovery_interval_minutes: int = 60
+    discovery_link_checks: bool = True
+    discovery_max_link_checks: int = 200
+    discovery_timeout_seconds: float = 15.0
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

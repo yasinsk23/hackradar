@@ -71,7 +71,7 @@ class Event(Base):
     venue_name: Mapped[str | None] = mapped_column(String(300), nullable=True)
     city: Mapped[str | None] = mapped_column(String(120), nullable=True, index=True)
     state: Mapped[str | None] = mapped_column(String(120), nullable=True, index=True)
-    country: Mapped[str | None] = mapped_column(String(120), nullable=True, default="India")
+    country: Mapped[str | None] = mapped_column(String(120), nullable=True)
     latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
 

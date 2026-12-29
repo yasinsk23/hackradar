@@ -4,14 +4,15 @@
 
 HackRadar is a student opportunity discovery and intelligence platform. It helps students find hackathons, technical festivals, coding competitions, workshops and bootcamps that match their skills, interests, goals and location. Every recommendation shows a match score and a plain-language explanation.
 
-This repository contains **Phase 0 + Phase 1 (Core MVP)** of the PRD:
+This repository contains **Phase 0, Phase 1 (Core MVP) and the Phase 2 discovery engine** of the PRD:
 
 - **Web app** (`apps/web`): Next.js 16, TypeScript, Tailwind CSS, TanStack Query, React Hook Form, Zod.
 - **Backend** (`backend`): Python FastAPI, SQLAlchemy 2, PostgreSQL (SQLite for local dev), Alembic migrations.
+- **Live discovery** (`backend/app/discovery`): adapters for Devpost, Devfolio, Major League Hacking (MLH) and Codeforces, with normalization, de-duplication, registration link checks, change logs and automatic refresh.
 - **Recommendation engine**: explainable weighted scoring with separate eligibility checks.
 - **Docs** (`docs/`): architecture, database, API, security, deployment.
 
-Not in this phase: automated event discovery adapters, verification pipeline, notifications delivery workers, Android app, Team Finder, organizer/admin dashboards, registration autofill. The database tables for these modules already exist so later phases can build on them.
+Not built yet: admin/organizer dashboard for discovery, notifications delivery workers, Android app, Team Finder, registration autofill. The database tables for these modules already exist so later phases can build on them.
 
 ## Quick start (local development)
 
@@ -25,6 +26,7 @@ py -m venv .venv                 # Windows; on macOS/Linux: python3 -m venv .ven
 .venv/Scripts/python.exe -m pip install -r requirements.txt
 copy ..\.env.example .env        # optional; defaults work for SQLite
 .venv/Scripts/python.exe scripts/seed.py
+.venv/Scripts/python.exe scripts/discover.py
 .venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -32,12 +34,19 @@ copy ..\.env.example .env        # optional; defaults work for SQLite
 - Swagger UI: http://localhost:8000/docs
 - Health: http://localhost:8000/health
 
-The backend creates `backend/hackradar.db` (SQLite) in development. Seed data adds the interest/skill/goal taxonomy, 14 **sample** events and a demo student:
+The backend creates `backend/hackradar.db` (SQLite) in development.
 
-- Email: `student@hackradar.dev`
-- Password: `DemoPass123!`
+- `scripts/seed.py` adds the interest/skill/goal taxonomy and a demo student. Login: `student@hackradar.dev` / `DemoPass123!`.
+- `scripts/discover.py` loads **real, live** opportunities from public sources: Devpost, Devfolio, Major League Hacking (MLH) and Codeforces. It also removes any old sample rows. Each listing is normalized, de-duplicated, and its registration link is checked. The result is stored as `official_link_checked` (link answers) or `needs_review` (link blocked or failed).
 
-> The seeded events are sample development data. They are not real listings. Production events must come from the discovery engine or verified submissions.
+Useful discovery options (run from `backend/`):
+
+```bash
+.venv/Scripts/python.exe scripts/discover.py --source devpost --source codeforces
+.venv/Scripts/python.exe scripts/discover.py --no-link-checks
+```
+
+The API also refreshes live events in a background thread: on startup, then every 60 minutes. Set `DISCOVERY_AUTO_REFRESH=false`, `DISCOVERY_INTERVAL_MINUTES`, `DISCOVERY_LINK_CHECKS` or `DISCOVERY_MAX_LINK_CHECKS` in `.env` to change this. Only the demo student is seed data. Event listings always come from the live sources.
 
 ### 2. Web app
 
@@ -61,7 +70,7 @@ This starts PostgreSQL 16 with PostGIS, Redis 7 and the backend container (runs 
 
 ```bash
 cd backend
-.venv/Scripts/python.exe -m pytest        # 24 tests: auth, profile, events, recommendations, registrations
+.venv/Scripts/python.exe -m pytest        # 34 tests: auth, profile, events, recommendations, registrations, discovery
 ```
 
 ## Repository structure
@@ -76,8 +85,10 @@ hackradar/
       schemas/              Pydantic request/response models
       services/             Serializers
       recommendations/      Explainable scoring engine
+      discovery/            Live source adapters + ingestion pipeline
     migrations/             Alembic migration (initial schema)
-    scripts/seed.py         Development seed data
+    scripts/seed.py         Taxonomy + demo student (no sample events)
+    scripts/discover.py     Live discovery from real sources
     tests/                  Pytest suite
   docs/                     ARCHITECTURE, DATABASE, API, SECURITY, DEPLOYMENT
   .github/workflows/ci.yml  CI: backend tests + web typecheck/build
