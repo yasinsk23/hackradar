@@ -58,7 +58,7 @@ export function SaveButton({ eventId, initialSaved, compact = false }: SaveButto
       aria-label={saved ? "Remove from saved events" : "Save event"}
       title={saved ? "Saved" : "Save event"}
       className={cn(
-        "inline-flex items-center justify-center rounded-lg border border-border bg-surface-2/80 p-2 transition-colors hover:border-primary/60",
+        "glass inline-flex items-center justify-center rounded-full p-2 transition-all hover:scale-105 hover:border-primary/60 active:scale-95",
         saved ? "text-primary" : "text-muted hover:text-fg",
       )}
     >

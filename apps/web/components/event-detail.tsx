@@ -53,7 +53,7 @@ function ChipList({ items, tone = "default" }: { items: string[]; tone?: "defaul
   return (
     <div className="flex flex-wrap gap-1.5">
       {items.map((item) => (
-        <span key={item} className={cn("badge border border-border bg-surface-2", tone === "required" ? "text-secondary" : "text-fg")}>
+        <span key={item} className={cn("glass badge", tone === "required" ? "text-secondary" : "text-fg")}>
           {item}
         </span>
       ))}
@@ -172,10 +172,10 @@ export function EventDetailView({ slug }: { slug: string }) {
       </Link>
 
       <div className="card relative overflow-hidden">
-        <div className="border-b border-border bg-[radial-gradient(circle_at_top_left,rgb(var(--primary)/0.22),transparent_55%)] px-5 py-6 sm:px-7">
+        <div className="border-b border-border/40 bg-[radial-gradient(circle_at_top_left,rgb(var(--primary)/0.3),transparent_60%)] px-5 py-6 sm:px-7">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="badge border border-border bg-surface-2 text-muted">{EVENT_TYPE_LABELS[event.event_type] ?? event.event_type}</span>
-            <span className="badge border border-border bg-surface-2 text-muted">{FORMAT_LABELS[event.format] ?? event.format}</span>
+            <span className="glass badge text-muted">{EVENT_TYPE_LABELS[event.event_type] ?? event.event_type}</span>
+            <span className="glass badge text-muted">{FORMAT_LABELS[event.format] ?? event.format}</span>
             {match && <MatchBadge score={match.score} />}
             <span className={cn("badge", isFree ? "bg-success/15 text-success" : "bg-warning/15 text-warning")}>
               {isFree ? "Free" : formatMoney(event.registration_fee, event.currency)}
@@ -205,7 +205,7 @@ export function EventDetailView({ slug }: { slug: string }) {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-7">
           <div className="flex items-center gap-2">
-            <span className={cn("badge border border-border bg-surface-2", verification.tone)}>
+            <span className={cn("glass badge", verification.tone)}>
               {verification.tone === "text-warning" || verification.tone === "text-danger" ? (
                 <AlertTriangle className="h-3 w-3" aria-hidden />
               ) : (
@@ -213,7 +213,7 @@ export function EventDetailView({ slug }: { slug: string }) {
               )}
               {verification.label}
             </span>
-            <span className="badge border border-border bg-surface-2 text-muted">
+            <span className="glass badge text-muted">
               Registration: {REGISTRATION_STATUS_LABELS[event.registration_status] ?? event.registration_status}
             </span>
           </div>
@@ -270,7 +270,9 @@ export function EventDetailView({ slug }: { slug: string }) {
                   <Users className="h-3.5 w-3.5 text-muted" aria-hidden />
                   {event.max_team_size && event.max_team_size > 1
                     ? `${event.min_team_size ?? 1}–${event.max_team_size} members`
-                    : "Individual"}
+                    : event.max_team_size === 1
+                      ? "Individual"
+                      : "Not listed"}
                 </dd>
               </div>
               <div>
@@ -343,7 +345,7 @@ export function EventDetailView({ slug }: { slug: string }) {
                 <ul className="space-y-1.5 text-sm">
                   {event.sources.map((source) => (
                     <li key={source.id} className="flex flex-wrap items-center gap-2">
-                      <span className="badge border border-border bg-surface-2 font-mono text-muted">{source.source_name}</span>
+                      <span className="glass badge font-mono text-muted">{source.source_name}</span>
                       <a href={source.source_url} target="_blank" rel="noopener noreferrer nofollow" className="link break-all text-xs">
                         {source.source_url}
                       </a>
@@ -443,8 +445,8 @@ export function EventDetailView({ slug }: { slug: string }) {
                             {Math.round(value)} <span className="text-muted">× {Math.round((match.weights[factor.key] ?? 0) * 100)}%</span>
                           </span>
                         </div>
-                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2">
-                          <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(2, Math.min(100, value))}%` }} />
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2/60">
+                          <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${Math.max(2, Math.min(100, value))}%` }} />
                         </div>
                       </li>
                     );

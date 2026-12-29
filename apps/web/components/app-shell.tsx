@@ -35,7 +35,7 @@ const MOBILE_NAV = [
 function Logo() {
   return (
     <Link href="/discover" className="flex items-center gap-2">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
+      <span className="app-icon h-9 w-9 rounded-2xl">
         <MapPin className="h-4 w-4" aria-hidden />
       </span>
       <span className="font-display text-lg font-semibold tracking-tight">HackRadar</span>
@@ -55,10 +55,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur">
+      <header className="glass-bar sticky top-0 z-30">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
           <Logo />
-          <nav aria-label="Primary" className="ml-6 hidden items-center gap-1 md:flex">
+          <nav
+            aria-label="Primary"
+            className="glass ml-6 hidden items-center gap-1 rounded-full p-1 md:flex"
+          >
             {NAV.map((item) => {
               const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
@@ -67,8 +70,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                    active ? "bg-surface-2 text-fg" : "text-muted hover:text-fg",
+                    "rounded-full px-3.5 py-1.5 text-sm font-medium transition-all",
+                    active
+                      ? "bg-primary text-primary-fg shadow-[0_6px_18px_-6px_rgb(var(--primary)/0.8)]"
+                      : "text-muted hover:text-fg",
                   )}
                 >
                   {item.label}
@@ -81,7 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link href="/notifications" className="btn btn-ghost h-9 w-9 !px-0" aria-label="Notifications">
               <Bell className="h-4 w-4" aria-hidden />
             </Link>
-            <div className="mx-2 hidden h-6 w-px bg-border sm:block" aria-hidden />
+            <div className="mx-2 hidden h-6 w-px bg-border/60 sm:block" aria-hidden />
             <span className="hidden max-w-[160px] truncate text-sm text-muted sm:block">{user?.full_name}</span>
             <button type="button" onClick={handleLogout} className="btn btn-ghost h-9 w-9 !px-0" aria-label="Log out" title="Log out">
               <LogOut className="h-4 w-4" aria-hidden />
@@ -90,15 +95,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main id="main" className="mx-auto max-w-7xl px-4 pb-28 pt-6 sm:px-6 md:pb-12">
+      <main id="main" className="mx-auto max-w-7xl px-4 pb-32 pt-6 sm:px-6 md:pb-12">
         {children}
       </main>
 
       <nav
         aria-label="Mobile"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 backdrop-blur md:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-4">
+        <div className="glass-float pointer-events-auto grid w-full max-w-md grid-cols-4 gap-1 rounded-[28px] p-1.5">
           {MOBILE_NAV.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             const Icon = item.icon;
@@ -108,8 +113,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium",
-                  active ? "text-primary" : "text-muted",
+                  "flex flex-col items-center gap-0.5 rounded-3xl py-2 text-[10px] font-semibold transition-colors",
+                  active ? "bg-primary/15 text-primary" : "text-muted hover:text-fg",
                 )}
               >
                 <Icon className="h-5 w-5" aria-hidden />

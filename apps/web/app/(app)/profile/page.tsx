@@ -621,8 +621,8 @@ export default function ProfilePage() {
           <span className="font-medium">Profile completion</span>
           <span className="font-mono text-muted">{data.completion_percent}%</span>
         </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={data.completion_percent} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completion">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${data.completion_percent}%` }} />
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2/60" role="progressbar" aria-valuenow={data.completion_percent} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completion">
+          <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${data.completion_percent}%` }} />
         </div>
       </div>
 

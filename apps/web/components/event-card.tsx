@@ -31,17 +31,17 @@ export function EventCard({ event, showType = true }: { event: EventItem; showTy
 
   return (
     <article className="card card-hover relative flex h-full flex-col overflow-hidden">
-      <div className="relative h-28 border-b border-border bg-surface-2">
+      <div className="relative h-28 border-b border-border/40 bg-surface-2/40">
         {event.banner_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={event.banner_url} alt="" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full items-center justify-between bg-[radial-gradient(circle_at_top_left,rgb(var(--primary)/0.22),transparent_60%)] px-4">
+          <div className="flex h-full items-center justify-between bg-[radial-gradient(circle_at_top_left,rgb(var(--primary)/0.3),transparent_65%)] px-4">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted">
               <Trophy className="h-4 w-4 text-primary" aria-hidden />
               {showType ? typeLabel : event.category_names[0] ?? "Opportunity"}
             </div>
-            <span className="rounded-lg border border-border bg-bg/50 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-secondary">
+            <span className="glass rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-secondary">
               {FORMAT_LABELS[event.format] ?? event.format}
             </span>
           </div>
@@ -53,7 +53,7 @@ export function EventCard({ event, showType = true }: { event: EventItem; showTy
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="badge border border-border bg-surface-2 text-muted">{typeLabel}</span>
+          <span className="glass badge text-muted">{typeLabel}</span>
           {event.match && <MatchBadge score={event.match.score} />}
           <span className={cn("badge", isFree ? "bg-success/15 text-success" : "bg-warning/15 text-warning")}>
             {isFree ? "Free" : formatMoney(event.registration_fee, event.currency)}
@@ -89,7 +89,7 @@ export function EventCard({ event, showType = true }: { event: EventItem; showTy
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-3 text-[11px]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/40 pt-3 text-[11px]">
           <span className={cn("inline-flex items-center gap-1", verification.tone)}>
             {verification.tone === "text-warning" ? (
               <AlertTriangle className="h-3 w-3" aria-hidden />
@@ -100,11 +100,13 @@ export function EventCard({ event, showType = true }: { event: EventItem; showTy
           </span>
           <span className="inline-flex items-center gap-1 text-muted">
             <Users className="h-3 w-3" aria-hidden />
-            {event.min_team_size && event.max_team_size && event.max_team_size > 1
-              ? `${event.min_team_size}–${event.max_team_size} members`
-              : "Individual"}
+            {event.max_team_size && event.max_team_size > 1
+              ? `${event.min_team_size ?? 1}–${event.max_team_size} members`
+              : event.max_team_size === 1
+                ? "Individual"
+                : "Team size not listed"}
           </span>
-          <span className="badge bg-surface-2 text-muted">{LEVEL_LABELS[event.experience_level] ?? event.experience_level}</span>
+          <span className="badge bg-surface-2/60 text-muted">{LEVEL_LABELS[event.experience_level] ?? event.experience_level}</span>
         </div>
       </div>
     </article>

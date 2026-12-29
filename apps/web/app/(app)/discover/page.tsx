@@ -130,8 +130,8 @@ export default function DiscoverPage() {
               <span className="font-medium">Profile completion</span>
               <span className="font-mono text-muted">{completion}%</span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={completion} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completion">
-              <div className="h-full rounded-full bg-primary" style={{ width: `${completion}%` }} />
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2/60" role="progressbar" aria-valuenow={completion} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completion">
+              <div className="h-full rounded-full bg-gradient-to-r from-primary to-secondary" style={{ width: `${completion}%` }} />
             </div>
             <p className="mt-1.5 text-xs text-muted">
               Complete your profile to get sharper matches. You can add skills, interests and goals.

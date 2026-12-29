@@ -77,10 +77,10 @@ const STEPS = [
 export default function LandingPage() {
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur">
+      <header className="glass-bar sticky top-0 z-30">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
+            <span className="app-icon h-9 w-9 rounded-2xl">
               <MapPin className="h-4 w-4" aria-hidden />
             </span>
             <span className="font-display text-lg font-semibold tracking-tight">HackRadar</span>
@@ -111,14 +111,14 @@ export default function LandingPage() {
       <main id="main">
         <section className="mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
           <div className="max-w-3xl">
-            <span className="badge border border-border bg-surface text-secondary">
+            <span className="glass badge px-3 py-1 text-secondary">
               <Sparkles className="h-3 w-3" aria-hidden />
               Student opportunity intelligence
             </span>
             <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.1] tracking-tight sm:text-6xl">
               Discover opportunities.
               <br />
-              Build your future.
+              <span className="text-gradient">Build your future.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
               HackRadar finds hackathons, technical festivals, coding competitions and workshops for students. It
@@ -143,9 +143,9 @@ export default function LandingPage() {
             {STEPS.map((step, index) => {
               const Icon = step.icon;
               return (
-                <div key={step.title} className="card p-5">
+                <div key={step.title} className="card card-hover p-5">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                    <span className="app-icon h-9 w-9 rounded-full">
                       <Icon className="h-4 w-4" aria-hidden />
                     </span>
                     <span className="font-mono text-xs text-muted">STEP {index + 1}</span>
@@ -158,7 +158,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="features" className="border-y border-border bg-surface/40">
+        <section id="features" className="border-y border-border/40">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <h2 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
               A radar for your next opportunity
@@ -171,7 +171,7 @@ export default function LandingPage() {
               {FEATURES.map((feature) => {
                 const Icon = feature.icon;
                 return (
-                  <div key={feature.title} className="card p-5">
+                  <div key={feature.title} className="card card-hover p-5">
                     <Icon className="h-5 w-5 text-secondary" aria-hidden />
                     <h3 className="mt-3 font-display text-base font-semibold">{feature.title}</h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-muted">{feature.text}</p>
@@ -212,7 +212,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-border">
+      <footer className="border-t border-border/40">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-primary" aria-hidden />

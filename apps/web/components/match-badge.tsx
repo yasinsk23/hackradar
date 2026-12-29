@@ -7,7 +7,7 @@ export function MatchBadge({ score, className }: { score: number; className?: st
     score >= 80 ? "text-success" : score >= 60 ? "text-primary" : score >= 40 ? "text-warning" : "text-muted";
   return (
     <span
-      className={cn("badge border border-border bg-surface-2/80 font-mono", tone, className)}
+      className={cn("glass badge font-mono", tone, className)}
       title="Match score from your profile"
     >
       <Target className="h-3 w-3" aria-hidden />
