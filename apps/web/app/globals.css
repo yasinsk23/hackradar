@@ -20,7 +20,8 @@
   --glow-2: 56 189 248;
   --glow-3: 236 72 153;
   --glow-4: 52 211 153;
-  --glow-a: 0.5;
+  --glow-a: 0.32;
+  --grid-a: 0.05;
 
   --glass-tint: 255 255 255;
   --glass-a: 0.05;
@@ -51,7 +52,8 @@ html.light {
   --glow-2: 125 211 252;
   --glow-3: 249 168 212;
   --glow-4: 110 231 183;
-  --glow-a: 0.72;
+  --glow-a: 0.55;
+  --grid-a: 0.045;
 
   --glass-a: 0.55;
   --glass-a-strong: 0.72;
@@ -69,22 +71,41 @@ html.light {
     @apply scroll-smooth;
     background-color: rgb(var(--bg));
   }
+  html.light body::after {
+    background-image:
+      linear-gradient(rgb(15 23 42 / var(--grid-a)) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(15 23 42 / var(--grid-a)) 1px, transparent 1px);
+  }
   body {
     @apply min-h-screen font-sans text-fg antialiased;
     background: transparent;
   }
+  /* Calm iOS-style backdrop: one soft top glow, one corner glow, a faint grid. */
   body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-color: rgb(var(--bg));
+    background-image:
+      radial-gradient(70% 55% at 50% -12%, rgb(var(--glow-1) / var(--glow-a)), transparent 72%),
+      radial-gradient(50% 45% at 100% 8%, rgb(var(--glow-2) / calc(var(--glow-a) * 0.55)), transparent 72%),
+      radial-gradient(55% 50% at 0% 100%, rgb(var(--glow-2) / calc(var(--glow-a) * 0.3)), transparent 72%),
+      linear-gradient(180deg, transparent 55%, rgb(var(--bg) / 0.85) 100%);
+  }
+  body::after {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background-color: rgb(var(--bg));
     background-image:
-      radial-gradient(46% 46% at 12% 6%, rgb(var(--glow-1) / var(--glow-a)), transparent 70%),
-      radial-gradient(40% 40% at 88% 2%, rgb(var(--glow-2) / var(--glow-a)), transparent 70%),
-      radial-gradient(46% 46% at 82% 94%, rgb(var(--glow-3) / calc(var(--glow-a) * 0.8)), transparent 70%),
-      radial-gradient(36% 36% at 6% 90%, rgb(var(--glow-4) / calc(var(--glow-a) * 0.7)), transparent 70%);
+      linear-gradient(rgb(255 255 255 / var(--grid-a)) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / var(--grid-a)) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(80% 60% at 50% 0%, #000 0%, transparent 78%);
+    mask-image: radial-gradient(80% 60% at 50% 0%, #000 0%, transparent 78%);
   }
   ::selection {
     @apply bg-primary/40;
