@@ -101,7 +101,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main id="main" className="mx-auto max-w-7xl px-4 pb-32 pt-6 sm:px-6 md:pb-12">
-        {children}
+        <div className="animate-fade-up">{children}</div>
       </main>
 
       <nav

@@ -105,11 +105,13 @@ export default function LoginPage() {
           Browse without an account
         </Link>
       </p>
-      <div className="mt-5 rounded-xl border border-border bg-surface-2/60 px-3 py-2.5 text-xs text-muted">
-        Demo account for local development:{" "}
-        <span className="font-mono text-fg">student@hackradar.dev</span> /{" "}
-        <span className="font-mono text-fg">DemoPass123!</span>
-      </div>
+      {process.env.NODE_ENV === "development" && (
+        <div className="mt-5 rounded-xl border border-border bg-surface-2/60 px-3 py-2.5 text-xs text-muted">
+          Demo account for local development:{" "}
+          <span className="font-mono text-fg">student@hackradar.dev</span> /{" "}
+          <span className="font-mono text-fg">DemoPass123!</span>
+        </div>
+      )}
     </AuthLayout>
   );
 }

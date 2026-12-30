@@ -44,7 +44,14 @@ export function getDb(): D1Database {
 }
 
 export function jwtSecret(): string {
-  return getServerEnv().JWT_SECRET || "hackradar-dev-secret-change-me-in-production";
+  const secret = getServerEnv().JWT_SECRET;
+  if (secret && secret.trim()) return secret.trim();
+  // Allow the dev fallback only for local development (next dev).
+  if (process.env.NODE_ENV !== "production") {
+    return "hackradar-dev-secret-change-me-in-production";
+  }
+  // Fail closed in production builds (Workers deploy or wrangler dev on a build).
+  throw new HttpError(500, "JWT_SECRET is not configured. Set it in the Worker environment.");
 }
 
 export class HttpError extends Error {

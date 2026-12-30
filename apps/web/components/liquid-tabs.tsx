@@ -69,11 +69,11 @@ export function LiquidTabs({ items, value, onChange, ariaLabel, className, layou
   const itemClass = (active: boolean) =>
     layout === "column"
       ? cn(
-          "relative z-10 flex flex-col items-center gap-0.5 rounded-3xl py-2 text-[10px] font-semibold transition-colors duration-300 [&_svg]:h-5 [&_svg]:w-5",
+          "relative z-10 flex flex-col items-center gap-0.5 rounded-3xl py-2 text-[10px] font-semibold transition-colors duration-500 ease-out [&_svg]:h-5 [&_svg]:w-5",
           active ? "text-white" : "text-muted hover:text-fg",
         )
       : cn(
-          "relative z-10 inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-300",
+          "relative z-10 inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-500 ease-out",
           active ? "text-white" : "text-muted hover:text-fg",
         );
 

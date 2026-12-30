@@ -28,7 +28,7 @@ export function AuthLayout({
       </header>
       <main id="main" className="flex flex-1 items-start justify-center py-10 sm:items-center">
         <div className="w-full max-w-md">
-          <div className="card p-6 sm:p-8">
+          <div className="card animate-fade-up p-6 sm:p-8">
             <h1 className="font-display text-2xl font-semibold tracking-tight">{title}</h1>
             <p className="mt-1.5 text-sm text-muted">{subtitle}</p>
             <div className="mt-6">{children}</div>
